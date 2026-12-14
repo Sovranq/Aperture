@@ -1,0 +1,16 @@
+{
+ "name": "Enciclopedia delle aperture",
+ "short_name": "Aperture",
+ "description": "Aperture, varianti e gambetti degli scacchi, spiegati mossa per mossa.",
+ "lang": "it",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#3b2618",
+ "theme_color": "#3b2618",
+ "icons": [
+  {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+ ]
+}

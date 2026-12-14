@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3b2618">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Aperture">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+
+<title>Enciclopedia delle aperture</title>
+<meta name="claude:search" content="Enciclopedia interattiva delle aperture degli scacchi in italiano, con codici ECO, varianti organizzate ad albero, una sezione sui gambetti e una guida per principianti. Si sceglie un'apertura e la si guarda mossa per mossa su una scacchiera, con ogni mossa spiegata a parole. Simile a un opening explorer o a un corso di aperture.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#16120f);--ink:light-dark(#1d1712,#efe7dc);--mute:light-dark(#6b5f55,#a99c8e);
+--line:light-dark(#e6ddd2,#33291f);--panel:light-dark(#faf7f3,#1f1915);
+--wood:#3b2618;--lt:#efd9b4;--dk:#b5835a;--acc:#e0402a;--accs:light-dark(#fde8e3,#3a1a13);--hl:rgba(255,214,64,.55)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--wood);color:#f6eadb}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(32px,5vw,52px)}
+header p{margin:6px 0 0;color:#d9c3a8}
+#q{width:min(100%,340px);min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid #6b4a33;background:#2a1b11;color:#f6eadb;font-size:16px}
+#q::placeholder{color:#b49a80}
+.top{display:grid;gap:clamp(20px,3vw,40px);grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.top{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.bwrap{position:sticky;top:16px}}
+.bwrap{background:var(--wood);padding:clamp(8px,1.4vw,14px);border-radius:14px;box-shadow:0 14px 30px -12px rgba(0,0,0,.45);align-self:start;width:100%;max-width:620px;justify-self:center}
+#board{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));aspect-ratio:1/1;width:100%;container-type:inline-size;border-radius:4px;overflow:hidden}
+.sq{position:relative;overflow:hidden}
+.l{background:var(--lt)}.d{background:var(--dk)}
+.sq.h{box-shadow:inset 0 0 0 100cqw var(--hl)}
+.pc{position:absolute;inset:3%;background-size:contain;background-repeat:no-repeat;background-position:center}
+.co{position:absolute;font:600 2.3cqw/1 Inter,sans-serif;opacity:.8;pointer-events:none}
+.co.r{top:4%;left:5%}.co.f{bottom:4%;right:6%}
+.l .co{color:#8a5d3b}.d .co{color:#f6e6cc}
+#arrow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ctl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
+.ctl button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;border-radius:8px;border:0;background:#55392a;color:#f6eadb;font-size:13px;font-weight:600;padding:4px 2px}
+.ctl button svg{width:22px;height:22px;fill:currentColor}
+.ctl button:hover:not(:disabled){background:#6c4936}
+.ctl button:disabled{opacity:.35;cursor:default}
+.ctl #bn:not(:disabled){background:#e0402a;color:#fff}
+.ctl #bn:not(:disabled):hover{background:#f0533c}
+.prog{display:flex;align-items:center;gap:10px;margin-top:10px;color:#e8d5bf;font-size:14px}
+.bar{flex:1;height:6px;border-radius:9px;background:#55392a;overflow:hidden}
+.bar i{display:block;height:100%;background:#efd9b4;width:0}
+.prog button{border:1px solid #6b4a33;background:none;color:#f6eadb;border-radius:8px;min-height:36px;padding:4px 10px;font-size:13px;font-weight:600}
+.info .eco{display:inline-block;font-weight:700;font-size:14px;color:var(--mute);margin-right:8px}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:#fff;background:var(--acc);border-radius:99px;padding:2px 10px;vertical-align:middle;margin-right:6px}
+.tag.b{background:#2f6e4f}
+.info h2{font-size:clamp(28px,3.6vw,42px);margin:6px 0 10px}
+.info p.desc{margin:0 0 16px;max-width:62ch}
+.crumbs{font-size:14px;color:var(--mute);margin-bottom:4px}
+.crumbs a{color:inherit}
+.now{border-radius:10px;background:#2a1b11;color:#f6eadb;padding:12px 14px;margin-top:10px;min-height:96px}
+.now small{display:block;font-size:13px;color:#d9c3a8;font-weight:600}
+.now p{margin:2px 0 0;font-size:18px;font-weight:600;line-height:1.35}
+.now em{display:block;font-style:normal;font-size:15px;color:#efd9b4;margin-top:6px;font-weight:400}
+#moves{display:flex;flex-wrap:wrap;gap:2px 2px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);min-height:52px;align-items:center}
+#moves .n{color:var(--mute);font-size:14px;margin-left:6px}
+#moves button{display:inline-flex;align-items:center;border:0;background:none;padding:4px 6px;border-radius:6px;font-weight:600;min-height:36px}
+#moves button:hover{background:var(--line)}
+#moves button.on{background:var(--ink);color:var(--bg)}
+#moves button.fut{opacity:.45}
+.fig{display:inline-block;width:1.25em;height:1.25em;background-size:contain;background-repeat:no-repeat;vertical-align:-.25em;margin-right:1px}
+h3{font-size:22px;margin:22px 0 4px}
+.hint{color:var(--mute);font-size:15px;margin:0 0 10px}
+#next{display:grid;gap:6px}
+#next button{display:flex;gap:12px;align-items:center;text-align:left;width:100%;min-height:48px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+#next button:hover{border-color:var(--ink)}
+#next b{display:inline-flex;align-items:center;min-width:4.6em;font-size:17px}
+#next span{flex:1;color:var(--mute);font-size:15px}
+#next button.g{border-color:var(--acc);background:var(--accs)}
+.empty{color:var(--mute);font-size:15px}
+.lib{border-top:1px solid var(--line);background:var(--panel)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin:14px 0 20px}
+.tabs button{flex:none;min-height:44px;padding:8px 16px;border-radius:99px;border:1px solid var(--line);background:var(--bg);font-weight:600;font-size:15px}
+.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs button.gb.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.tabs button.bb.on{background:#2f6e4f;border-color:#2f6e4f;color:#fff}
+.lib h2{font-size:clamp(28px,3.4vw,40px)}
+.lib .sub{color:var(--mute);margin:6px 0 0;max-width:70ch}
+#tree{columns:340px;column-gap:28px}
+.fam{break-inside:avoid;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 20px}
+.fam h4{font:700 17px/1.2 Inter,sans-serif;margin:4px 6px 4px}
+.fam .p{margin:2px 6px 6px;font-size:15px;color:var(--mute)}
+.fam ul{list-style:none;margin:0;padding:0}
+.fam ul ul{padding-left:14px;border-left:2px solid var(--line);margin-left:6px}
+.node{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline;width:100%;text-align:left;border:0;background:none;padding:6px 6px;border-radius:6px;min-height:40px}
+.node:hover{background:var(--panel)}
+.node.cur{background:var(--ink);color:var(--bg)}
+.node .nm{font-weight:600}
+.node.top .nm{font-family:Fraunces,Georgia,serif;font-size:20px}
+.node .mv{font-size:14px;color:var(--mute)}
+.node.cur .mv{color:inherit;opacity:.8}
+.node .g{color:var(--acc);font-weight:700;font-size:13px}
+.node.cur .g{color:#ff8a76}
+.node .e{font-size:13px;color:var(--mute)}
+.node.cur .e{color:inherit}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 16px;margin:10px 6px 4px;font-size:15px}
+.legend div{display:flex;align-items:center;gap:8px}
+.legend .fig{width:28px;height:28px}
+footer{padding:20px max(5vw,16px) 40px;color:var(--mute);font-size:14px;background:var(--panel)}
+footer a{color:inherit}
+.xP{background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PHBhdGggZD0iTTIyLjUgOWMtMi4yMSAwLTQgMS43OS00IDQgMCAuODkuMjkgMS43MS43OCAyLjM4QzE3LjMzIDE2LjUgMTYgMTguNTkgMTYgMjFjMCAyLjAzLjk0IDMuODQgMi40MSA1LjAzLTMgMS4wNi03LjQxIDUuNTUtNy40MSAxMy40N2gyM2MwLTcuOTItNC40MS0xMi40MS03LjQxLTEzLjQ3IDEuNDctMS4xOSAyLjQxLTMgMi40MS01LjAzIDAtMi40MS0xLjMzLTQuNS0zLjI4LTUuNjIuNDktLjY3Ljc4LTEuNDkuNzgtMi4zOCAwLTIuMjEtMS43OS00LTQtNHoiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==')}
+.xB{background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxnIGZpbGw9IiNmZmYiIHN0cm9rZS1saW5lY2FwPSJidXR0Ij48cGF0aCBkPSJNOSAzNmMzLjM5LS45NyAxMC4xMS40MyAxMy41LTIgMy4zOSAyLjQzIDEwLjExIDEuMDMgMTMuNSAyIDAgMCAxLjY1LjU0IDMgMi0uNjguOTctMS42NS45OS0zIC41LTMuMzktLjk3LTEwLjExLjQ2LTEzLjUtMS0zLjM5IDEuNDYtMTAuMTEuMDMtMTMuNSAxLTEuMzU0LjQ5LTIuMzIzLjQ3LTMtLjUgMS4zNTQtMS45NCAzLTIgMy0yeiIvPjxwYXRoIGQ9Ik0xNSAzMmMyLjUgMi41IDEyLjUgMi41IDE1IDAgLjUtMS41IDAtMiAwLTIgMC0yLjUtMi41LTQtMi41LTQgNS41LTEuNSA2LTExLjUtNS0xNS41LTExIDQtMTAuNSAxNC01IDE1LjUgMCAwLTIuNSAxLjUtMi41IDQgMCAwLS41LjUgMCAyeiIvPjxwYXRoIGQ9Ik0yNSA4YTIuNSAyLjUgMCAxIDEtNSAwIDIuNSAyLjUgMCAxIDEgNSAweiIvPjwvZz48cGF0aCBkPSJNMTcuNSAyNmgxME0xNSAzMGgxNW0tNy41LTE0LjV2NU0yMCAxOGg1IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+PC9nPjwvc3ZnPg==')}
+.xN{background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMGMxMC41IDEgMTYuNSA4IDE2IDI5SDE1YzAtOSAxMC02LjUgOC0yMSIgZmlsbD0iI2ZmZiIvPjxwYXRoIGQ9Ik0yNCAxOGMuMzggMi45MS01LjU1IDcuMzctOCA5LTMgMi0yLjgyIDQuMzQtNSA0LTEuMDQyLS45NCAxLjQxLTMuMDQgMC0zLTEgMCAuMTkgMS4yMy0xIDItMSAwLTQuMDAzIDEtNC00IDAtMiA2LTEyIDYtMTJzMS44OS0xLjkgMi0zLjVjLS43My0uOTk0LS41LTItLjUtMyAxLTEgMyAyLjUgMyAyLjVoMnMuNzgtMS45OTIgMi41LTNjMSAwIDEgMyAxIDMiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNOS41IDI1LjVhLjUuNSAwIDEgMS0xIDAgLjUuNSAwIDEgMSAxIDB6bTUuNDMzLTkuNzVhLjUgMS41IDMwIDEgMS0uODY2LS41LjUgMS41IDMwIDEgMSAuODY2LjV6IiBmaWxsPSIjMDAwIi8+PC9nPjwvc3ZnPg==')}
+.xR{background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0iI2ZmZiIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik05IDM5aDI3di0zSDl2M3ptMy0zdi00aDIxdjRIMTJ6bS0xLTIyVjloNHYyaDVWOWg1djJoNVY5aDR2NSIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz48cGF0aCBkPSJNMzQgMTRsLTMgM0gxNGwtMy0zIi8+PHBhdGggZD0iTTMxIDE3djEyLjVIMTRWMTciIHN0cm9rZS1saW5lY2FwPSJidXR0IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+PHBhdGggZD0iTTMxIDI5LjVsMS41IDIuNWgtMjBsMS41LTIuNSIvPjxwYXRoIGQ9Ik0xMSAxNGgyMyIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIvPjwvZz48L3N2Zz4=')}
+.xQ{background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0iI2ZmZiIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik04IDEyYTIgMiAwIDEgMS00IDAgMiAyIDAgMSAxIDQgMHptMTYuNS00LjVhMiAyIDAgMSAxLTQgMCAyIDIgMCAxIDEgNCAwek00MSAxMmEyIDIgMCAxIDEtNCAwIDIgMiAwIDEgMSA0IDB6TTE2IDguNWEyIDIgMCAxIDEtNCAwIDIgMiAwIDEgMSA0IDB6TTMzIDlhMiAyIDAgMSAxLTQgMCAyIDIgMCAxIDEgNCAweiIvPjxwYXRoIGQ9Ik05IDI2YzguNS0xLjUgMjEtMS41IDI3IDBsMi0xMi03IDExVjExbC01LjUgMTMuNS0zLTE1LTMgMTUtNS41LTE0VjI1TDcgMTRsMiAxMnoiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+PHBhdGggZD0iTTkgMjZjMCAyIDEuNSAyIDIuNSA0IDEgMS41IDEgMSAuNSAzLjUtMS41IDEtMS41IDIuNS0xLjUgMi41LTEuNSAxLjUuNSAyLjUuNSAyLjUgNi41IDEgMTYuNSAxIDIzIDAgMCAwIDEuNS0xIDAtMi41IDAgMCAuNS0xLjUtMS0yLjUtLjUtMi41LS41LTIgLjUtMy41IDEtMiAyLjUtMiAyLjUtNC04LjUtMS41LTE4LjUtMS41LTI3IDB6IiBzdHJva2UtbGluZWNhcD0iYnV0dCIvPjxwYXRoIGQ9Ik0xMS41IDMwYzMuNS0xIDE4LjUtMSAyMiAwTTEyIDMzLjVjNi0xIDE1LTEgMjEgMCIgZmlsbD0ibm9uZSIvPjwvZz48L3N2Zz4=')}
+.xK{background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMi41IDExLjYzVjZNMjAgOGg1IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+PHBhdGggZD0iTTIyLjUgMjVzNC41LTcuNSAzLTEwLjVjMCAwLTEtMi41LTMtMi41cy0zIDIuNS0zIDIuNWMtMS41IDMgMyAxMC41IDMgMTAuNSIgZmlsbD0iI2ZmZiIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiLz48cGF0aCBkPSJNMTEuNSAzN2M1LjUgMy41IDE1LjUgMy41IDIxIDB2LTdzOS00LjUgNi0xMC41Yy00LTYuNS0xMy41LTMuNS0xNiA0VjI3di0zLjVjLTMuNS03LjUtMTMtMTAuNS0xNi00LTMgNiA1IDEwIDUgMTBWMzd6IiBmaWxsPSIjZmZmIi8+PHBhdGggZD0iTTExLjUgMzBjNS41LTMgMTUuNS0zIDIxIDBtLTIxIDMuNWM1LjUtMyAxNS41LTMgMjEgMG0tMjEgMy41YzUuNS0zIDE1LjUtMyAyMSAwIi8+PC9nPjwvc3ZnPg==')}
+.xp{background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PHBhdGggZD0iTTIyLjUgOWMtMi4yMSAwLTQgMS43OS00IDQgMCAuODkuMjkgMS43MS43OCAyLjM4QzE3LjMzIDE2LjUgMTYgMTguNTkgMTYgMjFjMCAyLjAzLjk0IDMuODQgMi40MSA1LjAzLTMgMS4wNi03LjQxIDUuNTUtNy40MSAxMy40N2gyM2MwLTcuOTItNC40MS0xMi40MS03LjQxLTEzLjQ3IDEuNDctMS4xOSAyLjQxLTMgMi40MS01LjAzIDAtMi40MS0xLjMzLTQuNS0zLjI4LTUuNjIuNDktLjY3Ljc4LTEuNDkuNzgtMi4zOCAwLTIuMjEtMS43OS00LTQtNHoiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==')}
+.xb{background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxnIGZpbGw9IiMwMDAiIHN0cm9rZS1saW5lY2FwPSJidXR0Ij48cGF0aCBkPSJNOSAzNmMzLjM5LS45NyAxMC4xMS40MyAxMy41LTIgMy4zOSAyLjQzIDEwLjExIDEuMDMgMTMuNSAyIDAgMCAxLjY1LjU0IDMgMi0uNjguOTctMS42NS45OS0zIC41LTMuMzktLjk3LTEwLjExLjQ2LTEzLjUtMS0zLjM5IDEuNDYtMTAuMTEuMDMtMTMuNSAxLTEuMzU0LjQ5LTIuMzIzLjQ3LTMtLjUgMS4zNTQtMS45NCAzLTIgMy0yeiIvPjxwYXRoIGQ9Ik0xNSAzMmMyLjUgMi41IDEyLjUgMi41IDE1IDAgLjUtMS41IDAtMiAwLTIgMC0yLjUtMi41LTQtMi41LTQgNS41LTEuNSA2LTExLjUtNS0xNS41LTExIDQtMTAuNSAxNC01IDE1LjUgMCAwLTIuNSAxLjUtMi41IDQgMCAwLS41LjUgMCAyeiIvPjxwYXRoIGQ9Ik0yNSA4YTIuNSAyLjUgMCAxIDEtNSAwIDIuNSAyLjUgMCAxIDEgNSAweiIvPjwvZz48cGF0aCBkPSJNMTcuNSAyNmgxME0xNSAzMGgxNW0tNy41LTE0LjV2NU0yMCAxOGg1IiBzdHJva2U9IiNlY2VjZWMiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiLz48L2c+PC9zdmc+')}
+.xn{background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMGMxMC41IDEgMTYuNSA4IDE2IDI5SDE1YzAtOSAxMC02LjUgOC0yMSIgZmlsbD0iIzAwMCIvPjxwYXRoIGQ9Ik0yNCAxOGMuMzggMi45MS01LjU1IDcuMzctOCA5LTMgMi0yLjgyIDQuMzQtNSA0LTEuMDQyLS45NCAxLjQxLTMuMDQgMC0zLTEgMCAuMTkgMS4yMy0xIDItMSAwLTQuMDAzIDEtNC00IDAtMiA2LTEyIDYtMTJzMS44OS0xLjkgMi0zLjVjLS43My0uOTk0LS41LTItLjUtMyAxLTEgMyAyLjUgMyAyLjVoMnMuNzgtMS45OTIgMi41LTNjMSAwIDEgMyAxIDMiIGZpbGw9IiMwMDAiLz48cGF0aCBkPSJNOS41IDI1LjVhLjUuNSAwIDEgMS0xIDAgLjUuNSAwIDEgMSAxIDB6bTUuNDMzLTkuNzVhLjUgMS41IDMwIDEgMS0uODY2LS41LjUgMS41IDMwIDEgMSAuODY2LjV6IiBmaWxsPSIjZWNlY2VjIiBzdHJva2U9IiNlY2VjZWMiLz48cGF0aCBkPSJNMjQuNTUgMTAuNGwtLjQ1IDEuNDUuNS4xNWMzLjE1IDEgNS42NSAyLjQ5IDcuOSA2Ljc1UzM1Ljc1IDI5LjA2IDM1LjI1IDM5bC0uMDUuNWgyLjI1bC4wNS0uNWMuNS0xMC4wNi0uODgtMTYuODUtMy4yNS0yMS4zNC0yLjM3LTQuNDktNS43OS02LjY0LTkuMTktNy4xNmwtLjUxLS4xeiIgZmlsbD0iI2VjZWNlYyIgc3Ryb2tlPSJub25lIi8+PC9nPjwvc3ZnPg==')}
+.xr{background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik05IDM5aDI3di0zSDl2M3ptMy41LTdsMS41LTIuNWgxN2wxLjUgMi41aC0yMHptLS41IDR2LTRoMjF2NEgxMnoiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+PHBhdGggZD0iTTE0IDI5LjV2LTEzaDE3djEzSDE0eiIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiLz48cGF0aCBkPSJNMTQgMTYuNUwxMSAxNGgyM2wtMyAyLjVIMTR6TTExIDE0VjloNHYyaDVWOWg1djJoNVY5aDR2NUgxMXoiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+PHBhdGggZD0iTTEyIDM1LjVoMjFtLTIwLTRoMTltLTE4LTJoMTdtLTE3LTEzaDE3TTExIDE0aDIzIiBmaWxsPSJub25lIiBzdHJva2U9IiNlY2VjZWMiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIvPjwvZz48L3N2Zz4=')}
+.xq{background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxnIHN0cm9rZT0ibm9uZSI+PGNpcmNsZSBjeD0iNiIgY3k9IjEyIiByPSIyLjc1Ii8+PGNpcmNsZSBjeD0iMTQiIGN5PSI5IiByPSIyLjc1Ii8+PGNpcmNsZSBjeD0iMjIuNSIgY3k9IjgiIHI9IjIuNzUiLz48Y2lyY2xlIGN4PSIzMSIgY3k9IjkiIHI9IjIuNzUiLz48Y2lyY2xlIGN4PSIzOSIgY3k9IjEyIiByPSIyLjc1Ii8+PC9nPjxwYXRoIGQ9Ik05IDI2YzguNS0xLjUgMjEtMS41IDI3IDBsMi41LTEyLjVMMzEgMjVsLS4zLTE0LjEtNS4yIDEzLjYtMy0xNC41LTMgMTQuNS01LjItMTMuNkwxNCAyNSA2LjUgMTMuNSA5IDI2eiIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz48cGF0aCBkPSJNOSAyNmMwIDIgMS41IDIgMi41IDQgMSAxLjUgMSAxIC41IDMuNS0xLjUgMS0xLjUgMi41LTEuNSAyLjUtMS41IDEuNS41IDIuNS41IDIuNSA2LjUgMSAxNi41IDEgMjMgMCAwIDAgMS41LTEgMC0yLjUgMCAwIC41LTEuNS0xLTIuNS0uNS0yLjUtLjUtMiAuNS0zLjUgMS0yIDIuNS0yIDIuNS00LTguNS0xLjUtMTguNS0xLjUtMjcgMHoiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+PHBhdGggZD0iTTExIDM4LjVhMzUgMzUgMSAwIDAgMjMgMCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz48cGF0aCBkPSJNMTEgMjlhMzUgMzUgMSAwIDEgMjMgMG0tMjEuNSAyLjVoMjBtLTIxIDNhMzUgMzUgMSAwIDAgMjIgMG0tMjMgM2EzNSAzNSAxIDAgMCAyNCAwIiBmaWxsPSJub25lIiBzdHJva2U9IiNlY2VjZWMiLz48L2c+PC9zdmc+')}
+.xk{background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMi41IDExLjYzVjYiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiLz48cGF0aCBkPSJNMjIuNSAyNXM0LjUtNy41IDMtMTAuNWMwIDAtMS0yLjUtMy0yLjVzLTMgMi41LTMgMi41Yy0xLjUgMyAzIDEwLjUgMyAxMC41IiBmaWxsPSIjMDAwIiBzdHJva2UtbGluZWNhcD0iYnV0dCIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIvPjxwYXRoIGQ9Ik0xMS41IDM3YzUuNSAzLjUgMTUuNSAzLjUgMjEgMHYtN3M5LTQuNSA2LTEwLjVjLTQtNi41LTEzLjUtMy41LTE2IDRWMjd2LTMuNWMtMy41LTcuNS0xMy0xMC41LTE2LTQtMyA2IDUgMTAgNSAxMFYzN3oiIGZpbGw9IiMwMDAiLz48cGF0aCBkPSJNMjAgOGg1IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+PHBhdGggZD0iTTMyIDI5LjVzOC41LTQgNi4wMy05LjY1QzM0LjE1IDE0IDI1IDE4IDIyLjUgMjQuNWwuMDEgMi4xLS4wMS0yLjFDMjAgMTggOS45MDYgMTQgNi45OTcgMTkuODVjLTIuNDk3IDUuNjUgNC44NTMgOSA0Ljg1MyA5IiBzdHJva2U9IiNlY2VjZWMiLz48cGF0aCBkPSJNMTEuNSAzMGM1LjUtMyAxNS41LTMgMjEgMG0tMjEgMy41YzUuNS0zIDE1LjUtMyAyMSAwbS0yMSAzLjVjNS41LTMgMTUuNS0zIDIxIDAiIHN0cm9rZT0iI2VjZWNlYyIvPjwvZz48L3N2Zz4=')}
+header{padding-top:max(clamp(20px,3vw,40px),env(safe-area-inset-top))}
+footer{padding-bottom:max(40px,env(safe-area-inset-bottom))}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<div><h1>Enciclopedia delle aperture</h1><p id="stat">Aperture, varianti e gambetti con codice ECO.</p></div>
+<input id="q" type="search" placeholder="Cerca: Italiana, Najdorf, C42, gambetto…" aria-label="Cerca apertura">
+</div></header>
+
+<main>
+<section class="band"><div class="wrap top">
+<div class="bwrap">
+<div id="board" role="img" aria-label="Scacchiera"></div>
+<div class="ctl">
+<button id="b0" aria-label="Torna all'inizio"><svg viewBox="0 0 24 24"><path d="M5 5h2v14H5zM20 5v14L9 12z"/></svg>Inizio</button>
+<button id="bp" aria-label="Mossa precedente"><svg viewBox="0 0 24 24"><path d="M17 5v14L6 12z"/></svg>Indietro</button>
+<button id="bpl" aria-label="Riproduci"><svg viewBox="0 0 24 24" id="pli"><path d="M7 5v14l12-7z"/></svg><span id="plt">Riproduci</span></button>
+<button id="bn" aria-label="Mossa successiva"><svg viewBox="0 0 24 24"><path d="M7 5v14l11-7z"/></svg>Avanti</button>
+<button id="be" aria-label="Vai alla fine"><svg viewBox="0 0 24 24"><path d="M4 5v14l11-7zM17 5h2v14h-2z"/></svg>Fine</button>
+</div>
+<div class="prog"><span id="cnt"></span><div class="bar"><i id="bar"></i></div><button id="bf">Gira scacchiera</button></div>
+<div class="now" aria-live="polite"><small id="nowh"></small><p id="nowt"></p><em id="nowe"></em></div>
+</div>
+<div class="info">
+<div class="crumbs" id="crumbs"></div>
+<div><span class="eco" id="eco"></span><span id="gtag"></span></div>
+<h2 id="name"></h2>
+<p class="desc" id="desc"></p>
+<div id="moves" aria-label="Mosse"></div>
+<h3 id="nh">Come si può continuare</h3>
+<p class="hint" id="nhint"></p>
+<div id="next"></div>
+</div>
+</div></section>
+
+<section class="band lib"><div class="wrap">
+<h2 id="lt">Tutte le aperture</h2>
+<p class="sub" id="ls"></p>
+<div class="tabs" id="tabs"></div>
+<div id="tree"></div>
+</div></section>
+</main>
+<footer>Usa i pulsanti sotto la scacchiera o le frecce ← → della tastiera. I nomi seguono l'uso italiano dove esiste, altrimenti la denominazione internazionale. Pezzi: set “cburnett” di Colin M. L. Burnett (licenza GPL/CC BY-SA).</footer>
+
+<script type="text/plain" id="data">
+C20|Partita di pedone di Re|e4 e5|La risposta simmetrica classica: entrambi occupano il centro e liberano Donna e Alfiere. Porta alle aperture aperte, ricche di gioco di pezzi.
+C20|Attacco Parham|e4 e5 Qh5|Uscita prematura di Donna che minaccia e5 e, insieme a Bc4, il matto del barbiere su f7. Contro un difensore attento cede tempi.
+C20|Apertura Alapin|e4 e5 Ne2|Il Cavallo in e2 prepara f4 senza bloccare il pedone f. Curiosità storica, poco giocata.
+C22|Partita del Centro|e4 e5 d4 exd4 Qxd4|Il Bianco riprende subito con la Donna, che però verrà attaccata da Nc6 facendo perdere un tempo.
+C21|Gambetto Danese|e4 e5 d4 exd4 c3 dxc3 Bc4 cxb2 Bxb2|Il Bianco sacrifica due pedoni per due Alfieri puntati sull'arrocco nero e un enorme vantaggio di sviluppo. Il Nero difende con ...d5 restituendo materiale.|g
+C21|Gambetto Danese rifiutato (…d5)|e4 e5 d4 exd4 c3 d5|Il modo più sicuro di neutralizzare il Danese: il Nero apre subito il centro e restituisce il pedone.
+C23|Apertura d'Alfiere|e4 e5 Bc4|L'Alfiere punta subito su f7 lasciando libero il pedone f. Spesso traspone nella Viennese o nell'Italiana.
+C24|Difesa Berlinese (Apertura d'Alfiere)|e4 e5 Bc4 Nf6|Il Nero contrattacca subito e4 sviluppando un pezzo; la scelta più naturale.
+C24|Gambetto Urusov|e4 e5 Bc4 Nf6 d4 exd4 Nf3|Il Bianco lascia il pedone d per uno sviluppo rapido e linee aperte verso il Re nero.|g
+C25|Partita Viennese|e4 e5 Nc3|Il Cavallo protegge e4 e prepara f4 in una sorta di Gambetto di Re migliorato.
+C26|Viennese, Difesa Falkbeer|e4 e5 Nc3 Nf6|Il Nero sviluppa e minaccia e4, la risposta principale.
+C27|Variante Frankenstein-Dracula|e4 e5 Nc3 Nf6 Bc4 Nxe4 Qh5 Nd6 Bb3 Nc6 Nb5 g6 Qf3 f5 Qd5 Qe7 Nxc7+ Kd8 Nxa8 b6|Linea selvaggia: il Bianco cattura la Torre in a8 ma il Cavallo resta intrappolato; il Nero ottiene un attacco pericoloso in cambio della qualità.
+C29|Gambetto Viennese|e4 e5 Nc3 Nf6 f4|Il Bianco spinge f4 dopo aver protetto e4: l'idea del Gambetto di Re con più sicurezza. La risposta critica è ...d5.|g
+C25|Gambetto Steinitz|e4 e5 Nc3 Nc6 f4 exf4 d4|Il Re bianco va in giro dopo ...Qh4+ ma il centro diventa enorme: un gambetto da coraggiosi teorizzato da Steinitz.|g
+C30|Gambetto di Re|e4 e5 f4|Il gambetto romantico per eccellenza: il Bianco offre il pedone f per eliminare e5, aprire la colonna f e dominare il centro con d4.|g
+C30|Gambetto di Re rifiutato, Classica|e4 e5 f4 Bc5|L'Alfiere in c5 impedisce l'arrocco bianco e minaccia il Re lungo la diagonale g1-a7; il pedone e5 è avvelenato per ...Qh4+.
+C31|Controgambetto Falkbeer|e4 e5 f4 d5|Il Nero risponde al gambetto con un controgambetto centrale, mirando a cuneo in e4 dopo exd5 e4.|g
+C31|Falkbeer, Variante principale|e4 e5 f4 d5 exd5 e4|Il pedone e4 restringe lo sviluppo bianco; il Bianco di solito gioca d3 per smontarlo.
+C32|Falkbeer, Variante moderna|e4 e5 f4 d5 exd5 exf4|Approccio moderno: il Nero prende comunque il pedone in f4 e mira a uno sviluppo armonioso.
+C33|Gambetto di Re accettato|e4 e5 f4 exf4|Il Nero accetta e di solito cerca di difendere il pedone extra con ...g5 o di restituirlo con ...d5.
+C33|Gambetto d'Alfiere|e4 e5 f4 exf4 Bc4|Il Bianco accetta ...Qh4+ e il Re in f1 pur di puntare su f7. Fischer lo considerava la linea migliore.|g
+C34|Gambetto di Cavallo|e4 e5 f4 exf4 Nf3|La mossa più naturale: il Cavallo impedisce ...Qh4+ e controlla e5.
+C34|Difesa Fischer|e4 e5 f4 exf4 Nf3 d6|L'antidoto proposto da Fischer: ...d6 toglie la casa e5 al Cavallo prima di ...g5.
+C36|Difesa Abbazia (moderna)|e4 e5 f4 exf4 Nf3 d5|Il Nero restituisce il pedone per uno sviluppo rapido e per aprire il gioco al centro.
+C37|Gambetto Muzio|e4 e5 f4 exf4 Nf3 g5 Bc4 g4 O-O|Il Bianco lascia il Cavallo in f3! Dopo ...gxf3 Qxf3 ha un attacco devastante sulla colonna f aperta.|g
+C39|Gambetto Kieseritzky|e4 e5 f4 exf4 Nf3 g5 h4 g4 Ne5|Il Bianco mina la catena di pedoni neri con h4 e piazza il Cavallo in e5; la linea più seria del gambetto accettato.|g
+C39|Gambetto Allgaier|e4 e5 f4 exf4 Nf3 g5 h4 g4 Ng5|Sacrificio di Cavallo dopo ...h6 Nxf7: attacco puro, oggi considerato scorretto ma pericoloso a cadenze rapide.|g
+C40|Partita di Cavallo di Re|e4 e5 Nf3|Il Cavallo attacca e5 e si sviluppa verso il centro: la mossa più comune e più solida.
+C40|Gambetto Lettone|e4 e5 Nf3 f5|Un Gambetto di Re col colore invertito e un tempo in meno: rischiosissimo, ma pieno di trappole.|g
+C40|Gambetto Elefante|e4 e5 Nf3 d5|Il Nero libera subito il gioco al centro sacrificando un pedone; teoricamente dubbio.|g
+C41|Difesa Philidor|e4 e5 Nf3 d6|Difesa solida ma passiva: sostiene e5 con il pedone e chiude l'Alfiere f8 dietro la catena.
+C41|Philidor, Variante Hanham|e4 e5 Nf3 d6 d4 Nd7|Il Nero mantiene il punto forte in e5 con una struttura compatta, simile a certe Est-indiane.
+C41|Philidor, Variante di cambio|e4 e5 Nf3 d6 d4 exd4|Il Nero cede il centro e cerca gioco di pezzi attivo; il Bianco ha più spazio.
+C42|Difesa Russa (Petroff)|e4 e5 Nf3 Nf6|Contrattacco simmetrico su e4. Famosa per la sua solidità, prediletta da chi gioca per la patta con il Nero.
+C42|Petroff, Variante classica|e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 d4|La linea principale: posizioni simmetriche in cui il Bianco ha un piccolo vantaggio di spazio.
+C42|Gambetto Cochrane|e4 e5 Nf3 Nf6 Nxe5 d6 Nxf7|Sacrificio di Cavallo per due pedoni e il Re nero esposto; corretto ma raro.|g
+C42|Gambetto Stafford|e4 e5 Nf3 Nf6 Nxe5 Nc6|Gambetto popolarissimo online: dopo Nxc6 dxc6 il Nero ha sviluppo rapido e molte trappole, ma con gioco corretto il Bianco resta meglio.|g
+C43|Petroff, Attacco Steinitz|e4 e5 Nf3 Nf6 d4|Il Bianco apre subito il centro invece di catturare e5.
+C44|Apertura Ponziani|e4 e5 Nf3 Nc6 c3|Il Bianco prepara d4 con c3; il Nero risponde energicamente con ...d5 o ...Nf6.
+C44|Gambetto Scozzese|e4 e5 Nf3 Nc6 d4 exd4 Bc4|Il Bianco non riprende in d4 e punta su f7; spesso traspone nella Difesa dei due cavalli o nella Max Lange.|g
+C44|Gambetto Göring|e4 e5 Nf3 Nc6 d4 exd4 c3|Un Gambetto Danese con Nf3 e Nc6 già sviluppati: il Bianco offre il pedone per lo sviluppo.|g
+C45|Partita Scozzese|e4 e5 Nf3 Nc6 d4 exd4 Nxd4|Il Bianco apre subito il centro: posizioni chiare e gioco di pezzi. Rilanciata da Kasparov.
+C45|Scozzese, Variante classica|e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Bc5|L'Alfiere attacca il Cavallo in d4; Be3 o Nxc6 sono le risposte principali.
+C45|Scozzese, Variante Mieses|e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nxc6 bxc6 e5|Il Bianco caccia il Cavallo con e5 e ottiene spazio; il Nero ha la coppia di Alfieri e il centro mobile.
+C45|Scozzese, Variante Steinitz|e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Qh4|La Donna attacca e4 immediatamente: aggressivo ma esposto.
+C46|Partita dei tre cavalli|e4 e5 Nf3 Nc6 Nc3|Sviluppo semplice; di solito il Nero risponde ...Nf6 entrando nei Quattro cavalli.
+C47|Partita dei quattro cavalli|e4 e5 Nf3 Nc6 Nc3 Nf6|Apertura simmetrica e solida, oggi rivalutata a livello magistrale.
+C47|Quattro cavalli, Variante scozzese|e4 e5 Nf3 Nc6 Nc3 Nf6 d4|Il Bianco apre il centro: dopo ...exd4 Nxd4 il gioco è aperto.
+C47|Gambetto Belgrado|e4 e5 Nf3 Nc6 Nc3 Nf6 d4 exd4 Nd5|Il Bianco lascia il pedone e4 per un attacco rapido; posizioni taglienti e poco teoriche.|g
+C47|Gambetto Halloween|e4 e5 Nf3 Nc6 Nc3 Nf6 Nxe5|Il Bianco dà un Cavallo per due pedoni e un centro mobile (d4, poi e5): spaventoso ma scorretto.|g
+C48|Quattro cavalli, Variante spagnola|e4 e5 Nf3 Nc6 Nc3 Nf6 Bb5|L'Alfiere inchioda il Cavallo c6; manovre lente e strategiche.
+C48|Controgambetto Rubinstein|e4 e5 Nf3 Nc6 Nc3 Nf6 Bb5 Nd4|Il Nero lascia e5 e contrattacca: il modo più attivo di affrontare la variante spagnola.|g
+C50|Partita Italiana|e4 e5 Nf3 Nc6 Bc4|L'Alfiere punta sul punto debole f7. Una delle aperture più antiche, oggi tornata di moda ai massimi livelli.
+C50|Giuoco Piano|e4 e5 Nf3 Nc6 Bc4 Bc5|Il Nero risponde simmetricamente con l'Alfiere: la linea principale dell'Italiana.
+C50|Giuoco Pianissimo|e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3|Approccio moderno e lento: il Bianco prepara il gioco con a4, Re1 e Nbd2-f1-g3, manovrando a lungo.
+C54|Giuoco Piano, Variante principale|e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+|Il Bianco costruisce il centro con c3 e d4; il Nero deve dare scacco per non perdere l'Alfiere.
+C54|Attacco Möller|e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4 cxd4 Bb4+ Nc3 Nxe4 O-O Bxc3 d5|Il Bianco sacrifica un pezzo e un pedone per aprire il centro e attaccare il Re nero ancora al centro.|g
+C51|Gambetto Evans|e4 e5 Nf3 Nc6 Bc4 Bc5 b4|Il pedone b serve a deviare l'Alfiere per guadagnare tempi con c3 e d4. Arma preferita di Morphy, giocata anche da Kasparov.|g
+C52|Gambetto Evans accettato|e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 c3 Ba5|L'Alfiere si ritira in a5 mantenendo la pressione su c3; il Bianco prosegue con d4.
+C51|Gambetto Evans rifiutato|e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bb6|Il Nero evita le complicazioni, a costo di concedere spazio sull'ala di Donna dopo a4.
+C50|Gambetto Jerome|e4 e5 Nf3 Nc6 Bc4 Bc5 Bxf7+|Doppio sacrificio su f7 ed e5 per scoprire il Re nero: scorretto ma spettacolare.|g
+C50|Difesa Ungherese|e4 e5 Nf3 Nc6 Bc4 Be7|Difesa prudente: il Nero evita ogni complicazione su f7 e accetta una posizione un po' passiva.
+C50|Gambetto Rousseau|e4 e5 Nf3 Nc6 Bc4 f5|Controgambetto aggressivo che attacca e4 subito; indebolisce però il Re nero.|g
+C55|Difesa dei due cavalli|e4 e5 Nf3 Nc6 Bc4 Nf6|Il Nero contrattacca e4 invece di difendersi: il campo delle linee più taglienti dell'Italiana.
+C55|Due cavalli, Variante moderna (d3)|e4 e5 Nf3 Nc6 Bc4 Nf6 d3|Il Bianco protegge e4 con calma: spesso porta a strutture da Giuoco Pianissimo.
+C55|Attacco Max Lange|e4 e5 Nf3 Nc6 Bc4 Nf6 d4 exd4 O-O Bc5 e5|Il Bianco spinge e5 attaccando il Cavallo: una delle linee più complicate di tutta la teoria aperta.|g
+C56|Due cavalli, Variante aperta|e4 e5 Nf3 Nc6 Bc4 Nf6 d4 exd4 O-O Nxe4 Re1 d5 Bxd5|Il Nero prende e4 e restituisce materiale con ...d5; gioco aperto e veloce.
+C57|Variante Ng5|e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5|Il Bianco attacca f7 con due pezzi. Tarrasch la chiamava 'mossa da principiante', ma resta tra le più critiche.
+C57|Attacco Fegatello (Fried Liver)|e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7|Sacrificio di Cavallo in f7: il Re nero viene trascinato al centro. Per questo il Nero gioca ...Na5 invece di ...Nxd5.|g
+C57|Attacco Lolli|e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 d4|Versione migliorata del Fegatello: il Bianco apre il centro prima di sacrificare.
+C57|Controgambetto Traxler|e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 Bc5|Il Nero ignora la minaccia su f7 e contrattacca f2: varianti caotiche e molto calcolate.|g
+C58|Due cavalli, Variante principale|e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Na5|La linea seria: il Nero dà un pedone, scaccia l'Alfiere e ottiene sviluppo e iniziativa.
+C60|Partita Spagnola (Ruy Lopez)|e4 e5 Nf3 Nc6 Bb5|L'apertura regina: l'Alfiere fa pressione sul difensore di e5. La teoria più vasta di 1.e4 e5.
+C60|Spagnola, Difesa Cozio|e4 e5 Nf3 Nc6 Bb5 Nge7|Il Nero prepara ...g6 e ...Bg7; idea rara ma solida.
+C61|Spagnola, Difesa Bird|e4 e5 Nf3 Nc6 Bb5 Nd4|Il Nero cambia il Cavallo attaccante; struttura particolare con pedone doppiato in d4.
+C62|Spagnola, Difesa Steinitz|e4 e5 Nf3 Nc6 Bb5 d6|Difesa solida ma passiva che tiene e5 a tutti i costi.
+C63|Gambetto Schliemann (Jaenisch)|e4 e5 Nf3 Nc6 Bb5 f5|Controgambetto aggressivo: il Nero attacca e4 come in un Gambetto di Re invertito.|g
+C64|Spagnola, Difesa classica|e4 e5 Nf3 Nc6 Bb5 Bc5|L'Alfiere va in c5 attivamente; il Bianco risponde con c3 e d4.
+C65|Difesa Berlinese|e4 e5 Nf3 Nc6 Bb5 Nf6|Il 'muro di Berlino' con cui Kramnik tolse il titolo a Kasparov nel 2000: solidissima.
+C67|Berlinese, Finale|e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4 d4 Nd6 Bxc6 dxc6 dxe5 Nf5 Qxd8+ Kxd8|Le Donne spariscono subito: il Nero perde l'arrocco ma ha la coppia di Alfieri e una posizione difficile da scalfire.
+C68|Spagnola, Variante di cambio|e4 e5 Nf3 Nc6 Bb5 a6 Bxc6|Il Bianco rinuncia all'Alfiere per una maggioranza di pedoni sana sull'ala di Re; la preferiva Fischer.
+C70|Spagnola, Difesa Morphy|e4 e5 Nf3 Nc6 Bb5 a6 Ba4|Con ...a6 il Nero chiede subito all'Alfiere di decidere; la base di quasi tutta la teoria moderna.
+C78|Variante Arcangelo|e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O b5 Bb3 Bb7|Il Nero sviluppa l'Alfiere in b7 contro e4: gioco attivo e tagliente.
+C78|Variante Møller (neo-Arcangelo)|e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O b5 Bb3 Bc5|L'Alfiere in c5 al posto di e7: aggressivo e moderno.
+C80|Spagnola aperta|e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Nxe4|Il Nero cattura e4 e libera il gioco con ...b5 e ...d5. Cara a Korchnoi.
+C84|Spagnola chiusa|e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7|La linea principale: lunghe manovre attorno al centro chiuso.
+C85|Spagnola chiusa, cambio ritardato|e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Bxc6|Il Bianco cambia ora che e5 è attaccato da Nf3 e il Nero non può ancora rispondere ...f6.
+C88|Anti-Marshall|e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 O-O a4|Il Bianco evita il Marshall attaccando subito l'ala di Donna.
+C89|Attacco Marshall|e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 O-O c3 d5|Il celebre gambetto di Marshall: il Nero sacrifica un pedone per un attacco diretto al Re bianco; oggi così solido che molti lo evitano.|g
+C92|Variante Zaitsev|e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O h3 Bb7|L'Alfiere in b7 e la Torre in e8 fanno pressione su e4; terreno di battaglia Karpov–Kasparov.
+C95|Variante Breyer|e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O h3 Nb8|Il Cavallo torna in b8 per ridistribuirsi in d7: manovra profonda e solidissima.
+C96|Variante Chigorin|e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O h3 Na5 Bc2 c5|La difesa classica della Spagnola chiusa: il Nero guadagna spazio sull'ala di Donna.
+B00|Difesa Nimzowitsch|e4 Nc6|Il Cavallo sfida subito il centro; posizioni poco esplorate e originali.
+B00|Difesa Owen|e4 b6|Fianchetto immediato dell'Alfiere di Donna contro e4.
+B01|Difesa Scandinava|e4 d5|Il Nero attacca subito e4. Dopo exd5 Qxd5 la Donna esce presto ma con un piano semplice e chiaro.
+B01|Scandinava, Variante principale (…Qa5)|e4 d5 exd5 Qxd5 Nc3 Qa5|La Donna si piazza in a5, inchiodando c3; struttura simile alla Caro-Kann.
+B01|Scandinava, Variante moderna (…Qd6)|e4 d5 exd5 Qxd5 Nc3 Qd6|La Donna in d6 è più centrale e meno esposta; molto giocata oggi.
+B01|Scandinava, Variante …Nf6|e4 d5 exd5 Nf6|Il Nero riprende col Cavallo invece che con la Donna.
+B01|Gambetto Islandese|e4 d5 exd5 Nf6 c4 e6|Il Nero dà un pedone per sviluppo rapido e pressione sul centro.|g
+B01|Gambetto Portoghese|e4 d5 exd5 Nf6 d4 Bg4|Il Nero lascia il pedone per sviluppare con ritmo e attaccare.|g
+B02|Difesa Alekhine|e4 Nf6|Il Nero provoca l'avanzata dei pedoni bianchi per poi attaccarli: ipermoderna e provocatoria.
+B03|Alekhine, Attacco dei quattro pedoni|e4 Nf6 e5 Nd5 d4 d6 c4 Nb6 f4|Il Bianco costruisce un centro enorme: o lo sostiene o crolla.
+B03|Alekhine, Variante di cambio|e4 Nf6 e5 Nd5 d4 d6 c4 Nb6 exd6|Il Bianco semplifica il centro mantenendo spazio.
+B04|Alekhine, Variante moderna|e4 Nf6 e5 Nd5 d4 d6 Nf3|Sviluppo calmo e solido: la scelta più popolare.
+B06|Difesa Moderna|e4 g6|Il Nero fianchetta e lascia il centro al Bianco per attaccarlo dopo. Flessibilissima.
+B07|Difesa Pirc|e4 d6 d4 Nf6 Nc3 g6|Ipermoderna come la Moderna ma con ...Nf6 subito: il Nero sfida e4 col Cavallo.
+B09|Pirc, Attacco austriaco|e4 d6 d4 Nf6 Nc3 g6 f4 Bg7 Nf3|Il Bianco costruisce un centro enorme con tre pedoni e prepara e5: la linea più aggressiva.
+B08|Pirc, Variante classica|e4 d6 d4 Nf6 Nc3 g6 Nf3 Bg7 Be2|Sviluppo naturale e solido; il Bianco mira a un piccolo ma duraturo vantaggio.
+B07|Pirc, Attacco 150|e4 d6 d4 Nf6 Nc3 g6 Be3 c6 Qd2|Il Bianco prepara Bh6 e l'attacco sul Re con f3, g4, h4.
+B10|Difesa Caro-Kann|e4 c6|Prepara ...d5 senza chiudere l'Alfiere c8: solida, con finali spesso favorevoli al Nero.
+B11|Caro-Kann, Due cavalli|e4 c6 Nc3 d5 Nf3|Il Bianco sviluppa evitando teoria; idea di Fischer giovane.
+B12|Caro-Kann, Variante d'avanzata|e4 c6 d4 d5 e5|Il Bianco guadagna spazio; il Nero sviluppa l'Alfiere fuori dalla catena con ...Bf5.
+B12|Avanzata, Variante Short|e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2|Sistema calmo e moderno: sviluppo semplice, poi c4 o c3.
+B12|Caro-Kann, Variante Fantasy|e4 c6 d4 d5 f3|Il Bianco sostiene e4 con f3: posizioni sbilanciate e taglienti.
+B13|Caro-Kann, Variante di cambio|e4 c6 d4 d5 exd5 cxd5|Struttura simmetrica; con Bd3 e c3 il Bianco ottiene una Slava di cambio col colore invertito.
+B14|Attacco Panov-Botvinnik|e4 c6 d4 d5 exd5 cxd5 c4|Il Bianco accetta un pedone isolato in d4 in cambio di gioco attivo.
+B15|Caro-Kann, Linea principale|e4 c6 d4 d5 Nc3 dxe4 Nxe4|Il Nero cambia in e4 e sceglie dove sviluppare i pezzi.
+B18|Caro-Kann, Variante classica|e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5|L'Alfiere esce attaccando il Cavallo; il Bianco lo caccia con Ng3 e h4-h5.
+B17|Caro-Kann, Variante Karpov|e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nd7|Il Nero prepara ...Ngf6 senza doppiarsi i pedoni: solida e moderna.
+B16|Variante Bronstein-Larsen|e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Nxf6+ gxf6|Il Nero accetta pedoni doppiati per la colonna g aperta e gioco attivo.
+B20|Difesa Siciliana|e4 c5|La difesa più giocata contro 1.e4: asimmetrica e combattiva. Il Nero scambia il pedone c per il pedone d bianco.
+B20|Gambetto dell'ala|e4 c5 b4|Il Bianco devia il pedone c per costruire un grande centro.|g
+B21|Gambetto Smith-Morra|e4 c5 d4 cxd4 c3|Il Bianco offre un pedone per un forte vantaggio di sviluppo e le colonne c e d aperte.|g
+B21|Smith-Morra accettato|e4 c5 d4 cxd4 c3 dxc3 Nxc3|Il Bianco schiera Bc4, Nf3, O-O, Qe2 e le Torri al centro: il Nero deve difendersi con precisione.
+B21|Grand Prix Attack|e4 c5 Nc3 Nc6 f4|Attacco anti-siciliano: il Bianco prepara Nf3, Bc4 o Bb5 e l'assalto sull'ala di Re.
+B22|Siciliana Alapin|e4 c5 c3|Il Bianco prepara d4 per riprendere con un pedone; evita tutta la teoria principale.
+B23|Siciliana chiusa|e4 c5 Nc3 Nc6 g3|Il Bianco fianchetta e gioca lentamente per l'attacco sull'ala di Re con f4. Preferita da Spassky.
+B27|Siciliana con 2.Nf3|e4 c5 Nf3|La mossa principale: prepara d4 per aprire il centro e sviluppare velocemente.
+B29|Siciliana Nimzowitsch|e4 c5 Nf3 Nf6|Il Nero provoca e5 per attaccarlo; posizioni originali.
+B30|Variante Rossolimo|e4 c5 Nf3 Nc6 Bb5|Il Bianco evita le linee aperte e mira a danneggiare la struttura nera con Bxc6.
+B32|Siciliana Kalashnikov|e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 e5 Nb5 d6|Il Nero accetta una casa debole in d5 per tempo e spazio; parente del Sveshnikov.
+B33|Variante Sveshnikov|e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nf6 Nc3 e5 Ndb5 d6|Il Nero accetta debolezze in d5 e d6 per gioco attivo dei pezzi: dinamica e molto teorica.
+B34|Dragone accelerato|e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6|Il Nero fianchetta prima di ...d6 per spingere ...d5 in un colpo solo.
+B36|Dragone accelerato, Legatura di Maróczy|e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 c4|Con c4 ed e4 il Bianco impedisce ...d5 e soffoca il gioco nero.
+B41|Variante Kan (Paulsen)|e4 c5 Nf3 e6 d4 cxd4 Nxd4 a6|Struttura flessibile: il Nero tiene i pezzi indietro e controlla b5.
+B44|Variante Taimanov|e4 c5 Nf3 e6 d4 cxd4 Nxd4 Nc6|Sistema flessibile in cui il Nero ritarda ...d6 e ...Nf6.
+B45|Siciliana dei quattro cavalli|e4 c5 Nf3 e6 d4 cxd4 Nxd4 Nf6 Nc3 Nc6|Il Nero sviluppa i Cavalli e prepara ...Bb4 contro e4.
+B51|Variante di Mosca|e4 c5 Nf3 d6 Bb5+|Scacco di Alfiere che evita le linee principali e porta a gioco posizionale.
+B54|Siciliana aperta|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3|Lo schema della Siciliana aperta: il Bianco ha vantaggio di sviluppo, il Nero la maggioranza centrale.
+B56|Siciliana classica|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 Nc6|Il Nero sviluppa in modo naturale, lasciando aperta la scelta della struttura.
+B60|Attacco Richter-Rauzer|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 Nc6 Bg5|L'Alfiere in g5 impedisce il Dragone e prepara l'arrocco lungo.
+B57|Attacco Sozin|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 Nc6 Bc4|L'Alfiere punta su f7 e sulla diagonale a2-g8; arma di Fischer.
+B70|Variante del Dragone|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6|L'Alfiere fianchettato soffia fuoco sulla grande diagonale: arrocchi opposti e attacchi reciproci.
+B77|Dragone, Attacco jugoslavo|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6 Be3 Bg7 f3 O-O Qd2 Nc6 Bc4|Il Bianco arrocca lungo e lancia h4-h5; la corsa all'attacco più famosa della teoria.
+B80|Variante Scheveningen|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 e6|Il piccolo centro e6-d6 controlla le case chiave: elastico e solido. Amato da Kasparov.
+B81|Scheveningen, Attacco Keres|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 e6 g4|Il Bianco lancia subito g4-g5 per cacciare il Cavallo f6.
+B90|Variante Najdorf|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6|La linea più prestigiosa della Siciliana: ...a6 controlla b5 e prepara ...e5 o ...e6. Arma di Fischer e Kasparov.
+B90|Najdorf, Attacco inglese|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be3 e5 Nb3 Be6 f3|Il Bianco schiera f3, Qd2, O-O-O e g4: assalto di pedoni sull'ala di Re.
+B92|Najdorf, Variante Opočenský (Be2)|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Be2 e5|Linea posizionale: il Bianco gioca per il controllo di d5.
+B94|Najdorf, Variante 6.Bg5|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Bg5 e6 f4|La linea classica e più violenta: f4 ed e5 minacciano di sfondare.
+B97|Najdorf, Pedone avvelenato|e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6 Bg5 e6 f4 Qb6 Qd2 Qxb2|La Donna nera prende b2: il Bianco ha sviluppo enorme, il Nero un pedone. Analizzata all'infinito.
+C00|Difesa Francese|e4 e6|Il Nero prepara ...d5 con una catena solida; l'Alfiere c8 resta il pezzo problematico.
+C01|Francese, Variante di cambio|e4 e6 d4 d5 exd5 exd5|Struttura simmetrica e aperta; spesso pari ma non necessariamente noiosa.
+C02|Francese, Variante d'avanzata|e4 e6 d4 d5 e5|Il Bianco chiude il centro; il Nero attacca la catena con ...c5 e ...Qb6.
+C02|Gambetto Milner-Barry|e4 e6 d4 d5 e5 c5 c3 Nc6 Nf3 Qb6 Bd3 cxd4 cxd4 Bd7 O-O Nxd4 Nxd4 Qxd4 Nc3|Il Bianco sacrifica il pedone d4 per sviluppo rapido e attacco con Nb5 e Re1.|g
+C03|Variante Tarrasch|e4 e6 d4 d5 Nd2|Il Cavallo in d2 evita l'inchiodatura ...Bb4; posizioni solide con pedone isolato frequente.
+C10|Variante Rubinstein|e4 e6 d4 d5 Nc3 dxe4|Il Nero cede il centro per uno sviluppo semplice; molto solida.
+C11|Francese classica|e4 e6 d4 d5 Nc3 Nf6|Il Nero sviluppa il Cavallo e attacca e4.
+C11|Francese, Variante Steinitz|e4 e6 d4 d5 Nc3 Nf6 e5 Nfd7 f4|Il Bianco sostiene la catena con f4 e prepara Nf3: grande spazio.
+C12|Variante McCutcheon|e4 e6 d4 d5 Nc3 Nf6 Bg5 Bb4|Il Nero controinchioda il Cavallo c3: complicazioni immediate.
+C15|Variante Winawer|e4 e6 d4 d5 Nc3 Bb4|Il Nero inchioda il Cavallo e, dopo e5, cede l'Alfiere per rovinare la struttura bianca.
+C18|Winawer, Pedone avvelenato|e4 e6 d4 d5 Nc3 Bb4 e5 c5 a3 Bxc3+ bxc3 Ne7 Qg4|La Donna attacca g7: il Nero spesso sacrifica l'ala di Re per contrattaccare al centro.
+D00|Partita di Donna|d4 d5|La risposta classica a 1.d4: il Nero occupa il centro con lo stesso pedone.
+D00|Gambetto Blackmar-Diemer|d4 d5 e4 dxe4 Nc3 Nf6 f3|Il Bianco sacrifica un pedone per la colonna f aperta e un attacco rapido. Molto amato a livello di club.|g
+D01|Attacco Veresov|d4 d5 Nc3 Nf6 Bg5|Sistema poco teorico: il Bianco mira a e4 e all'arrocco lungo.
+D02|Sistema Londra|d4 d5 Nf3 Nf6 Bf4|Uno schema fisso (Bf4, e3, c3, Bd3, Nbd2) giocabile contro quasi tutto. Popolarissimo a tutti i livelli.
+D05|Sistema Colle|d4 d5 Nf3 Nf6 e3 e6 Bd3|Il Bianco prepara la spinta e4 dietro una solida catena c3-d4-e3.
+D06|Gambetto di Donna|d4 d5 c4|Il pedone c4 attacca d5: se il Nero lo prende, il Bianco lo recupera quasi sempre. Gambetto 'finto' ma l'apertura più importante di 1.d4.|g
+D06|Difesa Baltica|d4 d5 c4 Bf5|L'Alfiere esce prima di chiudersi con ...e6; rara ma valida.
+D07|Difesa Chigorin|d4 d5 c4 Nc6|Il Nero rinuncia alla struttura classica per un rapido gioco di pezzi.
+D08|Controgambetto Albin|d4 d5 c4 e5|Il Nero sacrifica e5 per un pedone cuneo in d4 che soffoca lo sviluppo bianco. Famosa la trappola di Lasker.|g
+D08|Albin, Variante principale|d4 d5 c4 e5 dxe5 d4|Il pedone d4 taglia in due la posizione bianca; il Bianco cerca il fianchetto g3.
+D10|Difesa Slava|d4 d5 c4 c6|Il Nero difende d5 col pedone c senza chiudere l'Alfiere c8: solidissima.
+D10|Slava, Variante di cambio|d4 d5 c4 c6 cxd5 cxd5|Struttura simmetrica: il Bianco gioca per un piccolo vantaggio senza rischi.
+D15|Slava, Variante principale|d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4|Il Nero cattura c4 e cerca di sostenerlo con ...b5 o lo usa per sviluppare ...Bf5.
+D15|Slava Chebanenko|d4 d5 c4 c6 Nf3 Nf6 Nc3 a6|Mossa d'attesa flessibile che prepara ...b5.
+D43|Difesa Semi-Slava|d4 d5 c4 c6 Nf3 Nf6 Nc3 e6|Unione di Slava e Ortodossa: il Nero prepara ...dxc4 e ...b5 in posizioni ricchissime.
+D43|Semi-Slava, Variante di Mosca|d4 d5 c4 c6 Nf3 Nf6 Nc3 e6 Bg5 h6|Il Nero chiede subito all'Alfiere di decidere, ottenendo la coppia degli Alfieri.
+D43|Gambetto anti-Mosca|d4 d5 c4 c6 Nf3 Nf6 Nc3 e6 Bg5 h6 Bh4 dxc4 e4 g5 Bg3 b5|Il Bianco lascia c4 per attacco e centro: posizioni estremamente complicate.|g
+D44|Variante Botvinnik|d4 d5 c4 c6 Nf3 Nf6 Nc3 e6 Bg5 dxc4 e4 b5 e5 h6 Bh4 g5 Nxg5 hxg5 Bxg5 Nbd7|Forse la linea più complicata di tutta la teoria: sacrifici di pezzi e Re su entrambi i lati.
+D47|Variante Meran|d4 d5 c4 c6 Nf3 Nf6 Nc3 e6 e3 Nbd7 Bd3 dxc4 Bxc4 b5|Il Nero guadagna spazio sull'ala di Donna con tempo e prepara ...c5.
+D31|Gambetto Marshall (Semi-Slava)|d4 d5 c4 e6 Nc3 c6 e4|Il Bianco sacrifica un pedone per l'iniziativa con e4: tagliente.|g
+D20|Gambetto di Donna accettato|d4 d5 c4 dxc4|Il Nero prende c4 non per tenerlo ma per liberarsi del centro e giocare ...c5.
+D27|GDA, Variante classica|d4 d5 c4 dxc4 Nf3 Nf6 e3 e6 Bxc4 c5|Il Bianco ottiene spesso un pedone isolato in d4 con gioco attivo.
+D30|Gambetto di Donna rifiutato|d4 d5 c4 e6|La difesa ortodossa: solida e classica, con l'unico problema dell'Alfiere c8.
+D32|Difesa Tarrasch|d4 d5 c4 e6 Nc3 c5|Il Nero accetta un pedone isolato in d5 in cambio di gioco libero dei pezzi.
+D35|GDR, Variante di cambio|d4 d5 c4 e6 Nc3 Nf6 cxd5 exd5|Il Bianco fissa la struttura e prepara l'attacco di minoranza con b4-b5.
+D38|Variante Ragozin|d4 d5 c4 e6 Nc3 Nf6 Nf3 Bb4|Mix tra Ortodossa e Nimzo-indiana: il Nero inchioda il Cavallo c3.
+D41|Semi-Tarrasch|d4 d5 c4 e6 Nc3 Nf6 Nf3 c5|Il Nero colpisce il centro, riprendendo in d5 col Cavallo per evitare il pedone isolato.
+D52|Variante Cambridge Springs|d4 d5 c4 e6 Nc3 Nf6 Bg5 Nbd7 e3 c6 Nf3 Qa5|La Donna in a5 sfrutta l'inchiodatura e l'Alfiere uscito in g5.
+D53|Difesa Ortodossa|d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 Nbd7|La linea classica del Gambetto di Donna rifiutato, giocata in innumerevoli match mondiali.
+D56|Difesa Lasker|d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 h6 Bh4 Ne4|Il Nero libera la posizione con cambi di pezzi.
+D58|Variante Tartakower|d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O Nf3 h6 Bh4 b6|L'Alfiere c8 va in b7: la difesa più solida dell'Ortodossa.
+A40|Gambetto Englund|d4 e5|Il Nero sacrifica e5 sperando in trappole come quella con ...Qe7 e ...Qb4+. Scorretto ma insidioso.|g
+A43|Vecchia Benoni|d4 c5|Il Nero sfida subito d4; dopo d5 ottiene posizioni di tipo Benoni.
+A45|Difesa indiana|d4 Nf6|Ipermoderna: il Nero controlla e4 coi pezzi invece che coi pedoni. Porta alle grandi difese indiane.
+A45|Attacco Trompowsky|d4 Nf6 Bg5|Il Bianco minaccia di raddoppiare i pedoni neri; evita le teorie indiane.
+A46|Attacco Torre|d4 Nf6 Nf3 e6 Bg5|Schema solido: Bg5, e3, Nbd2 e c3, con idea e4.
+A51|Gambetto di Budapest|d4 Nf6 c4 e5|Il Nero sacrifica e5 e di solito lo recupera con ...Ng4: gioco attivo e trappole.|g
+A51|Gambetto Fajarowicz|d4 Nf6 c4 e5 dxe5 Ne4|Il Cavallo va in e4 invece di g4: più rischioso e ancora più tagliente.|g
+A52|Budapest, Linea principale|d4 Nf6 c4 e5 dxe5 Ng4|Il Nero recupera e5 con ...Nc6 e ...Qe7; il Bianco cerca di tenerlo con Bf4 e Nf3.
+A53|Antica Difesa indiana|d4 Nf6 c4 d6|Il Nero prepara ...e5 senza fianchetto; solida ma meno ambiziosa.
+A56|Benoni ceca|d4 Nf6 c4 c5 d5 e5|Centro chiuso: lunghe manovre, il Nero prepara ...f5.
+A57|Gambetto Benko (Volga)|d4 Nf6 c4 c5 d5 b5|Il Nero dà un pedone per una pressione duratura sulle colonne a e b. Uno dei gambetti più rispettati.|g
+A58|Benko accettato|d4 Nf6 c4 c5 d5 b5 cxb5 a6 bxa6 Bxa6|Struttura tipica: Alfiere in a6, fianchetto g7, Torri su a8 e b8.
+A60|Benoni moderna|d4 Nf6 c4 c5 d5 e6 Nc3 exd5 cxd5 d6|Strutture asimmetriche: maggioranza bianca al centro contro quella nera sull'ala di Donna.
+E10|Gambetto Blumenfeld|d4 Nf6 c4 e6 Nf3 c5 d5 b5|Il Nero sacrifica il pedone b per un grande centro di pedoni.|g
+E01|Apertura Catalana|d4 Nf6 c4 e6 g3|Gambetto di Donna con fianchetto: l'Alfiere g2 fa pressione sulla grande diagonale.
+E04|Catalana aperta|d4 Nf6 c4 e6 g3 d5 Bg2 dxc4 Nf3|Il Nero prende c4: il Bianco recupera il pedone con pressione sulla diagonale.|g
+E06|Catalana chiusa|d4 Nf6 c4 e6 g3 d5 Bg2 Be7 Nf3 O-O O-O|Il Nero mantiene d5: lenta battaglia posizionale.
+E11|Difesa Bogo-indiana|d4 Nf6 c4 e6 Nf3 Bb4+|Scacco d'Alfiere che porta a cambi e posizioni solide.
+E12|Difesa Ovest-indiana|d4 Nf6 c4 e6 Nf3 b6|Fianchetto di Donna per controllare e4: elegante e solida.
+E12|Ovest-indiana, Variante Petrosian|d4 Nf6 c4 e6 Nf3 b6 a3|Il Bianco impedisce ...Bb4 e prepara Nc3 e d5.
+E15|Ovest-indiana, Fianchetto|d4 Nf6 c4 e6 Nf3 b6 g3 Ba6|L'Alfiere in a6 attacca c4: la linea moderna principale.
+E20|Difesa Nimzo-indiana|d4 Nf6 c4 e6 Nc3 Bb4|Una delle difese più rispettate: l'inchiodatura su c3 controlla e4 e minaccia di rovinare i pedoni bianchi.
+E21|Nimzo-indiana, Tre cavalli|d4 Nf6 c4 e6 Nc3 Bb4 Nf3|Sviluppo flessibile; spesso porta alla Ragozin o a strutture con g3.
+E24|Nimzo-indiana, Variante Sämisch|d4 Nf6 c4 e6 Nc3 Bb4 a3 Bxc3+ bxc3|Il Bianco ottiene la coppia di Alfieri e il centro a prezzo di pedoni doppiati.
+E30|Variante Leningrado|d4 Nf6 c4 e6 Nc3 Bb4 Bg5|Controinchiodatura del Cavallo f6.
+E32|Variante classica (Capablanca)|d4 Nf6 c4 e6 Nc3 Bb4 Qc2|La Donna protegge c3 per ottenere la coppia degli Alfieri senza pedoni doppiati.
+E40|Variante Rubinstein|d4 Nf6 c4 e6 Nc3 Bb4 e3|Sviluppo solido; la linea principale della Nimzo.
+E41|Variante Hübner|d4 Nf6 c4 e6 Nc3 Bb4 e3 c5 Bd3 Nc6 Nf3 Bxc3+ bxc3 d6|Il Nero cambia in c3 e chiude il centro, lasciando i pedoni doppiati del Bianco come bersaglio.
+E60|Difesa Est-indiana|d4 Nf6 c4 g6 Nc3 Bg7 e4 d6|Il Nero lascia il centro al Bianco per attaccarlo poi con ...e5 o ...c5. Prediletta da Fischer e Kasparov.
+E62|Est-indiana, Fianchetto|d4 Nf6 c4 g6 Nf3 Bg7 g3 O-O Bg2 d6 O-O|Il Bianco fianchetta anch'egli: gioco posizionale e solido.
+E73|Variante Averbakh|d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Be2 O-O Bg5|L'Alfiere in g5 frena ...e5 e ...f5.
+E76|Attacco dei quattro pedoni|d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f4|Enorme centro con c4, d4, e4, f4: o schiaccia il Nero o si sfalda.
+E80|Variante Sämisch|d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 f3|f3 protegge e4 e prepara Be3, Qd2 e spesso l'arrocco lungo con assalto g4-h4.
+E92|Est-indiana classica|d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5|La linea principale: il Nero spinge ...e5 e la battaglia si decide sulle due ali.
+E99|Variante Mar del Plata|d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O Be2 e5 O-O Nc6 d5 Ne7|Il Bianco attacca sull'ala di Donna, il Nero con ...f5-f4-g5 sul Re: corsa tra due attacchi.
+D70|Difesa Grünfeld|d4 Nf6 c4 g6 Nc3 d5|Il Nero lascia costruire un grande centro bianco per poi demolirlo con ...c5 e la pressione dell'Alfiere g7.
+D85|Grünfeld, Variante di cambio|d4 Nf6 c4 g6 Nc3 d5 cxd5 Nxd5 e4 Nxc3 bxc3 Bg7|Il Bianco ha il centro c3-d4-e4, il Nero lo attacca con ...c5 e ...Nc6.
+D82|Grünfeld, Variante 4.Bf4|d4 Nf6 c4 g6 Nc3 d5 Bf4|Il Bianco attacca c7 e mantiene la tensione.
+D96|Grünfeld, Variante russa|d4 Nf6 c4 g6 Nc3 d5 Nf3 Bg7 Qb3|La Donna attacca d5 e forza ...dxc4; poi il Bianco ha il centro con e4.
+A80|Difesa Olandese|d4 f5|Il Nero controlla e4 col pedone f: ambiziosa e sbilanciata.
+A82|Gambetto Staunton|d4 f5 e4|Il Bianco attacca subito con e4, sacrificando un pedone per lo sviluppo.|g
+A87|Olandese, Variante Leningrado|d4 f5 g3 Nf6 Bg2 g6 Nf3 Bg7|Fianchetto del Re: una sorta di Est-indiana con ...f5.
+A90|Olandese, Stonewall|d4 f5 c4 Nf6 g3 e6 Bg2 d5 Nf3 c6|Muro di pedoni c6-d5-e6-f5 e Cavallo in e4: piano chiaro ma casa e5 debole.
+A10|Apertura Inglese|c4|Il Bianco controlla d5 dal lato: flessibile, spesso traspone in 1.d4 o in Siciliane col colore invertito.
+A20|Inglese, Siciliana invertita|c4 e5|Il Nero gioca come il Bianco in una Siciliana, il Bianco ha un tempo in più.
+A22|Inglese, Variante Bremen|c4 e5 Nc3 Nf6 g3|Fianchetto e pressione sulla grande diagonale: gioco su d5.
+A25|Inglese chiusa|c4 e5 Nc3 Nc6 g3 g6 Bg2 Bg7|Strutture simmetriche e chiuse; il Bianco gioca sull'ala di Donna.
+A30|Inglese simmetrica|c4 c5|Il Nero copia; posizioni sottili e strategiche.
+A36|Simmetrica, Linea principale|c4 c5 Nc3 Nc6 g3 g6 Bg2 Bg7|Doppio fianchetto: il gioco si concentra sulla grande diagonale e su d5.
+A15|Anglo-indiana|c4 Nf6|Risposta flessibile che può portare a strutture indiane o inglesi.
+A16|Anglo-Grünfeld|c4 Nf6 Nc3 d5|Il Nero gioca ...d5 come in una Grünfeld.
+A18|Variante Mikenas-Carls|c4 Nf6 Nc3 e6 e4|Il Bianco occupa il centro subito: posizioni taglienti.
+A04|Apertura Réti|Nf3|Ipermoderna: il Bianco controlla il centro coi pezzi e rimanda la scelta della struttura.
+A09|Réti, Linea principale|Nf3 d5 c4|Il Bianco attacca d5 dal lato senza impegnare il pedone d.
+A09|Gambetto Réti accettato|Nf3 d5 c4 dxc4|Il Nero prende c4: il Bianco lo recupera con e3 o Qa4+.|g
+A06|Gambetto Tennison|Nf3 d5 e4|Gambetto aggressivo che ricorda una Scandinava col colore invertito.|g
+A07|Attacco Est-indiano del Bianco|Nf3 d5 g3 Nf6 Bg2 c6 O-O Bg4 d3|Schema (Nf3, g3, Bg2, O-O, d3, Nbd2, e4) giocabile contro tutto: la King's Indian Attack.
+A02|Apertura Bird|f4|Il Bianco controlla e5 col pedone f: un'Olandese col colore invertito.
+A02|Gambetto From|f4 e5|Il Nero sacrifica e5 per aprire linee contro il Re bianco indebolito da f4.|g
+A01|Apertura Larsen|b3|Fianchetto immediato dell'Alfiere di Donna: lo usavano Larsen e Nimzowitsch.
+A00|Apertura Polacca (Sokolsky)|b4|Spinge b4 per guadagnare spazio e fianchettare; sorprendente.
+A00|Apertura Grob|g4|Mossa provocatoria che indebolisce il Re bianco: per chi ama il caos.
+A00|Apertura Benko (1.g3)|g3|Fianchetto immediato: traspone spesso in Inglese o Réti.
+A00|Apertura Van 't Kruijs|e3|Mossa modesta che apre l'Alfiere; spesso traspone in Francesi o Olandesi invertite.
+</script>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- data ---------- */
+const slug=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const E=$('data').textContent.trim().split('\n').map(l=>{const [eco,name,mv,desc,g]=l.split('|');return {eco,name,mv:mv.split(' '),key:mv,desc,g:g==='g'}});
+const seen={};
+for(const e of E){let s=slug(e.name);if(seen[s])s+='-'+e.eco.toLowerCase();seen[s]=1;e.id=s}
+const byKey={},byId={};E.forEach(e=>{byKey[e.key]=e;byId[e.id]=e});
+const BEG=[
+ ['Col Bianco: aperture semplici e solide','Piani chiari, sviluppo naturale dei pezzi, poca teoria da memorizzare.',['partita-italiana','giuoco-pianissimo','partita-scozzese','partita-dei-quattro-cavalli','sistema-londra','gambetto-di-donna','apertura-inglese']],
+ ['Col Nero contro 1.e4','Difese affidabili con idee facili da capire.',['partita-di-pedone-di-re','difesa-caro-kann','difesa-francese','difesa-scandinava','difesa-siciliana']],
+ ['Col Nero contro 1.d4','Strutture solide e classiche.',['gambetto-di-donna-rifiutato','difesa-slava','difesa-nimzo-indiana','difesa-est-indiana']],
+ ['Trappole da conoscere','Linee che a livello di club fanno vittime: guardale per non caderci.',['attacco-parham','attacco-fegatello-fried-liver','gambetto-stafford','gambetto-englund','gambetto-lettone']]
+];
+const begIds=new Set(BEG.flatMap(b=>b[2]));
+const CATS=[
+ ['beg','Per iniziare','Per iniziare','Se sei alle prime armi parti da qui. Clicca un\'apertura: la scacchiera torna alla posizione iniziale e la linea si riproduce da sola, con ogni mossa spiegata a parole. Puoi fermarla e andare avanti o indietro con i pulsanti.'],
+ ['all','Tutte','Tutte le aperture','Ogni apertura e variante dell\'enciclopedia, raggruppata per famiglia.'],
+ ['aperte','Aperte (1.e4 e5)','Aperture aperte','Dopo 1.e4 e5: Spagnola, Italiana, Scozzese, Gambetto di Re e tutti i classici del gioco romantico.'],
+ ['semi','Semiaperte (1.e4 altro)','Aperture semiaperte','Il Nero risponde a 1.e4 con una mossa diversa da e5: Siciliana, Francese, Caro-Kann e altre.'],
+ ['chiuse','Chiuse (1.d4 d5)','Aperture chiuse','1.d4 d5: Gambetto di Donna e sistemi come Londra e Colle.'],
+ ['indiane','Indiane (1.d4 Nf6)','Difese indiane','1.d4 Nf6: Nimzo, Est-indiana, Grünfeld, Benoni e i gambetti Budapest e Benko.'],
+ ['altre','Altre 1.d4','Altre risposte a 1.d4','Olandese, Vecchia Benoni, Gambetto Englund.'],
+ ['laterali','Laterali','Aperture laterali e di fianchetto','Inglese, Réti, Bird e le prime mosse meno comuni.'],
+ ['gambetti','Gambetti','Tutti i gambetti','Un gambetto è un\'apertura in cui un giocatore sacrifica materiale, di solito un pedone, in cambio di sviluppo, iniziativa o attacco. Sotto ogni gambetto trovi le sue continuazioni (accettato, rifiutato, varianti).']
+];
+const cat=m=>{const s=m.join(' ')+' ';if(s.startsWith('e4 e5 '))return'aperte';if(m[0]==='e4')return'semi';if(s.startsWith('d4 d5 '))return'chiuse';if(s.startsWith('d4 Nf6 '))return'indiane';if(m[0]==='d4')return'altre';return'laterali'};
+const isPre=(a,b)=>a.length<b.length&&a.every((x,i)=>x===b[i]);
+E.forEach(e=>{e.cat=cat(e.mv);let p=null;for(const o of E)if(isPre(o.mv,e.mv)&&(!p||o.mv.length>p.mv.length))p=o;e.par=p;e.kids=[]});
+E.forEach(e=>e.par&&e.par.kids.push(e));
+const ord=(a,b)=>a.mv.length-b.mv.length||a.eco.localeCompare(b.eco);
+E.forEach(e=>e.kids.sort(ord));
+$('stat').textContent=`${E.length} aperture e varianti, di cui ${E.filter(e=>e.g).length} gambetti, spiegate mossa per mossa.`;
+
+/* ---------- chess core (SAN player) ---------- */
+const START='rnbqkbnrpppppppp'+'.'.repeat(32)+'PPPPPPPPRNBQKBNR'; // index 0=a8
+const sq=s=>(8-+s[1])*8+(s.charCodeAt(0)-97);
+const nm=i=>'abcdefgh'[i&7]+(8-(i>>3));
+const N=[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+const DIR={B:[[-1,-1],[-1,1],[1,-1],[1,1]],R:[[-1,0],[1,0],[0,-1],[0,1]]};DIR.Q=DIR.B.concat(DIR.R);
+function reach(b,from,to,t){
+ const fr=from>>3,ff=from&7,tr=to>>3,tf=to&7,dr=tr-fr,df=tf-ff;
+ if(t==='N')return N.some(([a,c])=>a===dr&&c===df);
+ if(t==='K')return Math.max(Math.abs(dr),Math.abs(df))===1;
+ const sr=Math.sign(dr),sf=Math.sign(df);
+ if(!DIR[t].some(([a,c])=>a===sr&&c===sf))return false;
+ if(dr&&df&&Math.abs(dr)!==Math.abs(df))return false;
+ let r=fr+sr,f=ff+sf;while(r!==tr||f!==tf){if(b[r*8+f]!=='.')return false;r+=sr;f+=sf}return true;
+}
+const own=(p,w)=>p!=='.'&&(p===p.toUpperCase())===w;
+function attacked(b,s,byW){
+ for(let i=0;i<64;i++){const p=b[i];if(!own(p,byW))continue;const t=p.toUpperCase();
+  if(t==='P'){const d=byW?-1:1;if((i>>3)+d===(s>>3)&&Math.abs((i&7)-(s&7))===1)return true}
+  else if(reach(b,i,s,t))return true}
+ return false;
+}
+function play(pos,san){
+ const b=pos.b.slice(),w=pos.w;let m=san.replace(/[+#!?]/g,''),from,to,ep=-1,cap=null;
+ const fin=o=>Object.assign({b,w:!w,ep,from,to,san,white:w,cap,chk:/\+/.test(san),mate:/#/.test(san)},o);
+ if(m==='O-O'||m==='O-O-O'){const r=w?7:0,k=r*8+4,l=m==='O-O';from=k;to=r*8+(l?6:2);b[to]=b[k];b[k]='.';b[r*8+(l?5:3)]=b[r*8+(l?7:0)];b[r*8+(l?7:0)]='.';return fin({pc:'K',castle:l?'corto':'lungo'})}
+ const P=w?'P':'p',d=w?-1:1;
+ let x=m.match(/^([a-h])(?:x([a-h][1-8])|([1-8]))(?:=?([QRBN]))?$/);
+ if(x){
+  if(x[2]){to=sq(x[2]);from=to-d*8-((to&7)-(x[1].charCodeAt(0)-97));if(b[to]==='.'&&to===pos.ep){b[to-d*8]='.';cap='P'}else cap=b[to].toUpperCase()}
+  else{to=sq(x[1]+x[3]);from=to-d*8;if(b[from]!==P){from-=d*8;ep=to-d*8}}
+  if(b[from]!==P)throw Error(san);
+  b[to]=x[4]?(w?x[4]:x[4].toLowerCase()):P;b[from]='.';return fin({pc:'P',promo:x[4]||null})
+ }
+ x=m.match(/^([KQRBN])([a-h])?([1-8])?x?([a-h][1-8])$/);if(!x)throw Error(san);
+ const pc=w?x[1]:x[1].toLowerCase();to=sq(x[4]);
+ let c=[];for(let i=0;i<64;i++)if(b[i]===pc&&(!x[2]||(i&7)===x[2].charCodeAt(0)-97)&&(!x[3]||8-(i>>3)===+x[3])&&reach(b,i,to,x[1]))c.push(i);
+ if(c.length>1)c=c.filter(i=>{const t=b.slice();t[to]=t[i];t[i]='.';return!attacked(t,t.indexOf(w?'K':'k'),!w)});
+ if(c.length!==1)throw Error(san);
+ from=c[0];if(b[to]!=='.')cap=b[to].toUpperCase();b[to]=b[from];b[from]='.';return fin({pc:x[1]})
+}
+const init=()=>({b:START.split(''),w:true,ep:-1,from:-1,to:-1});
+function positions(mv){const a=[init()];for(const m of mv)a.push(play(a[a.length-1],m));return a}
+
+/* ---------- words ---------- */
+const PN={K:['il Re','m'],Q:['la Donna','f'],R:['la Torre','f'],B:["l'Alfiere",'m'],N:['il Cavallo','m'],P:['il pedone','m']};
+const art={K:'il Re',Q:'la Donna',R:'una Torre',B:'un Alfiere',N:'un Cavallo',P:'un pedone'};
+function say(p){
+ const who=p.white?'Il Bianco':'Il Nero',foe=p.white?'nero':'bianco';
+ let s;
+ if(p.castle)s=`${who} arrocca ${p.castle}: il Re va in ${nm(p.to)} e la Torre gli si mette accanto, al riparo.`;
+ else{
+  s=`${who} muove ${PN[p.pc][0]} da ${nm(p.from)} a ${nm(p.to)}`;
+  if(p.cap)s+=` e cattura ${art[p.cap]}`;
+  if(p.promo)s+=`, promuovendolo a ${PN[p.promo][0].replace(/^(il|la|l')\s?/,'')}`;
+  s+='.';
+ }
+ if(p.mate)s+=' Scacco matto!';else if(p.chk)s+=` Dà scacco al Re ${foe}.`;
+ return s;
+}
+
+/* ---------- state ---------- */
+let target=null,line=[],ply=0,pos=[init()],flip=false,tab='beg',q='',timer=null;
+try{flip=localStorage.getItem('ape-flip')==='1';tab=localStorage.getItem('ape-tab2')||'beg'}catch(e){}
+if(!CATS.some(c=>c[0]===tab))tab='beg';
+
+const fig=(san,white)=>{const m=san.match(/^([KQRBN])(.*)$/);return m?`<span class="fig x${white?m[1]:m[1].toLowerCase()}" aria-label="${PN[m[1]][0]}"></span>${esc(m[2])}`:esc(san)};
+function drawBoard(){
+ const p=pos[ply];let h='';
+ for(let v=0;v<64;v++){const i=flip?63-v:v,r=i>>3,f=i&7,c=p.b[i];
+  h+=`<div class="sq ${(r+f)%2?'d':'l'}${i===p.from||i===p.to?' h':''}">`+
+   (v%8===0?`<span class="co r">${8-r}</span>`:'')+(v>=56?`<span class="co f">${'abcdefgh'[f]}</span>`:'')+
+   (c!=='.'?`<span class="pc x${c}"></span>`:'')+'</div>'}
+ if(p.from>=0){const xy=i=>{const v=flip?63-i:i;return[(v&7)+.5,(v>>3)+.5]};const[a,b]=xy(p.from),[c,d]=xy(p.to),L=Math.hypot(c-a,d-b),ux=(c-a)/L,uy=(d-b)/L,ex=c-ux*.32,ey=d-uy*.32;
+  h+=`<svg id="arrow" viewBox="0 0 8 8"><defs><marker id="ah" markerWidth="3" markerHeight="3" refX="1.2" refY="1.5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L3,1.5 L0,3z" fill="rgba(46,120,80,.85)"/></marker></defs><line x1="${a+ux*.25}" y1="${b+uy*.25}" x2="${ex}" y2="${ey}" stroke="rgba(46,120,80,.85)" stroke-width=".16" stroke-linecap="round" marker-end="url(#ah)"/></svg>`}
+ $('board').innerHTML=h;
+}
+const at=n=>{let e=null;const m=line.slice(0,n);for(const o of E)if(o.mv.length<=m.length&&o.mv.every((x,i)=>x===m[i])&&(!e||o.mv.length>e.mv.length))e=o;return e};
+const num=n=>n%2===0?(n/2+1)+'.':(n+1)/2+'…';
+
+function drawInfo(){
+ const e=target;
+ if(!e){$('eco').textContent='';$('gtag').innerHTML='';$('name').textContent='Posizione iniziale';$('desc').textContent='';$('crumbs').textContent=''}
+ else{
+  $('eco').textContent=e.eco;
+  $('gtag').innerHTML=(e.g?'<span class="tag">Gambetto</span>':'')+(begIds.has(e.id)?'<span class="tag b">Adatta ai principianti</span>':'');
+  $('name').textContent=e.name;$('desc').textContent=e.desc;
+  const ch=[];let p=e.par;while(p){ch.unshift(p);p=p.par}
+  $('crumbs').innerHTML=ch.length?'Fa parte di: '+ch.map(c=>`<a href="#${c.id}">${esc(c.name)}</a>`).join(' › '):'';
+ }
+ // current move explanation
+ const p=pos[ply];
+ if(ply===0){$('nowh').textContent='Posizione iniziale';$('nowt').textContent=line.length?'Premi “Avanti” (o “Riproduci”) per vedere la prima mossa.':'Scegli un\'apertura dall\'elenco qui sotto.';$('nowe').textContent=''}
+ else{
+  $('nowh').textContent=`Mossa ${num(ply-1)} ${p.san}`;
+  $('nowt').textContent=say(p);
+  const here=at(ply);
+  $('nowe').textContent=here&&here.mv.length===ply&&here!==target?`Questa posizione ha un nome: ${here.name} (${here.eco}).`:(ply===line.length&&target&&ply===target.mv.length?'Fine della linea: ecco la posizione tipica di questa apertura.':'');
+ }
+ $('cnt').textContent=`${ply} / ${line.length}`;
+ $('bar').style.width=(line.length?ply/line.length*100:0)+'%';
+ $('b0').disabled=$('bp').disabled=ply===0;
+ $('bn').disabled=$('be').disabled=ply>=line.length;
+ $('bpl').disabled=!timer&&ply>=line.length&&!!line.length;
+ $('plt').textContent=timer?'Pausa':'Riproduci';
+ $('pli').innerHTML=timer?'<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>':'<path d="M7 5v14l12-7z"/>';
+ $('moves').innerHTML=line.length?line.map((m,i)=>(i%2===0?`<span class="n">${i/2+1}.</span>`:'')+`<button data-p="${i+1}" class="${i+1===ply?'on':i+1>ply?'fut':''}" aria-label="${esc(m)}">${fig(m,i%2===0)}</button>`).join(''):'<span class="empty">Nessuna mossa</span>';
+ // continuations (only at the end of the line)
+ if(ply<line.length){$('nh').textContent='Come si può continuare';$('nhint').textContent='Arriva alla fine della linea con “Avanti” per vedere le possibili continuazioni.';$('next').innerHTML='';return}
+ const m=line.slice(0,ply),map=new Map();
+ for(const o of E)if(o.mv.length>m.length&&m.every((x,i)=>x===o.mv[i])){const nx=o.mv[m.length];const r=map.get(nx);if(!r||o.mv.length<r.mv.length)map.set(nx,o)}
+ const nn=[...map].map(([mv,o])=>{const n=E.filter(x=>x.mv.length>m.length&&x.mv[m.length]===mv&&m.every((y,i)=>y===x.mv[i])).length;
+  return`<button data-m="${esc(mv)}" class="${o.g?'g':''}"><b>${num(m.length)}&nbsp;${fig(mv,m.length%2===0)}</b><span>${esc(o.name)}${o.g?' · gambetto':''}${n>1?` · ${n} linee`:''}</span></button>`});
+ $('nh').textContent='Come si può continuare';
+ $('nhint').textContent=nn.length?`Tocca a${m.length%2===0?'l Bianco':'l Nero'}. Scegli una mossa per esplorare la variante.`:'';
+ $('next').innerHTML=nn.join('')||'<p class="empty">Questa linea non ha altre varianti nell\'enciclopedia.</p>';
+}
+function markTree(){document.querySelectorAll('.node').forEach(n=>n.classList.toggle('cur',!!target&&n.dataset.id===target.id))}
+function render(){drawBoard();drawInfo()}
+function stop(){if(timer){clearInterval(timer);timer=null}}
+function start(){stop();if(ply>=line.length)ply=0;timer=setInterval(()=>{if(ply>=line.length){stop();drawInfo();return}ply++;render()},1100);render()}
+function load(e,auto){stop();target=e;line=e.mv.slice();pos=positions(line);ply=0;markTree();render();if(location.hash!=='#'+e.id)history.replaceState(null,'','#'+e.id);if(auto)setTimeout(start,350)}
+function go(p){stop();ply=Math.max(0,Math.min(line.length,p));render()}
+function push(m){stop();line=line.slice(0,ply).concat(m);pos=pos.slice(0,ply+1);pos.push(play(pos[ply],m));ply++;
+ const e=at(ply);if(e&&e.mv.length===ply){target=e;markTree();history.replaceState(null,'','#'+e.id)}render()}
+
+/* ---------- library ---------- */
+const fmt=(mv,s=0)=>mv.map((m,i)=>{const n=s+i;return(n%2===0?(n/2+1)+'.':(i===0?(n+1)/2+'…':''))+m}).join(' ');
+function nodeHTML(e,top,inCat){
+ const rel=inCat&&e.par?e.mv.slice(e.par.mv.length):e.mv,st=rel!==e.mv?e.par.mv.length:0;
+ return`<button class="node${top?' top':''}" data-id="${e.id}"><span class="nm">${esc(e.name)}</span>${e.g?'<span class="g">gambetto</span>':''}<span class="e">${esc(e.eco)}</span><span class="mv">${esc(fmt(rel,st))}</span></button>`;
+}
+function sub(e,filter){const k=e.kids.filter(filter);return k.length?'<ul>'+k.map(c=>`<li>${nodeHTML(c,false,true)}${sub(c,filter)}</li>`).join('')+'</ul>':''}
+const LEG=[['P','Pedone','nessuna lettera'],['N','Cavallo','N'],['B','Alfiere','B'],['R','Torre','R'],['Q','Donna','Q'],['K','Re','K']];
+function drawLib(){
+ const c=CATS.find(c=>c[0]===tab);
+ $('tabs').innerHTML=CATS.map(x=>`<button data-t="${x[0]}" class="${x[0]===tab&&!q?'on':''}${x[0]==='gambetti'?' gb':''}${x[0]==='beg'?' bb':''}">${x[1]}</button>`).join('');
+ let h='';
+ if(q){
+  const w=q.toLowerCase().split(/\s+/).filter(Boolean);
+  const r=E.filter(e=>{const s=(e.name+' '+e.eco+' '+e.key+' '+e.desc+(e.g?' gambetto gambit':'')).toLowerCase();return w.every(t=>s.includes(t))});
+  $('lt').textContent=`Risultati per “${q}”`;$('ls').textContent=r.length?`${r.length} aperture trovate.`:'Nessuna apertura trovata. Prova con il nome, il codice ECO o una mossa (es. Nf3).';
+  h=r.length?`<div class="fam"><ul>${r.map(e=>`<li>${nodeHTML(e,false,false)}</li>`).join('')}</ul></div>`:'';
+ }else if(tab==='beg'){
+  $('lt').textContent=c[2];$('ls').textContent=c[3];
+  h=`<div class="fam"><h4>Come leggere le mosse</h4><p class="p">Ogni casa ha un nome: la colonna (da a a h) più la traversa (da 1 a 8), per esempio e4. Nelle mosse i pezzi sono indicati dal loro disegno; nei nomi delle linee scritte per esteso si usano le lettere inglesi:</p><div class="legend">${LEG.map(l=>`<div><span class="fig x${l[0]}"></span>${l[1]} <b>(${l[2]})</b></div>`).join('')}</div><p class="p">x = cattura · + = scacco · # = scacco matto · O-O = arrocco corto · O-O-O = arrocco lungo. “Gambetto” = si regala un pedone per ottenere attacco o sviluppo.</p></div>`+
+   BEG.map(b=>`<div class="fam"><h4>${esc(b[0])}</h4><p class="p">${esc(b[1])}</p><ul>${b[2].map(id=>byId[id]).filter(Boolean).map(e=>`<li>${nodeHTML(e,false,false)}</li>`).join('')}</ul></div>`).join('');
+ }else if(tab==='gambetti'){
+  $('lt').textContent=c[2];$('ls').textContent=c[3];
+  h=E.filter(e=>e.g).map(e=>`<div class="fam">${nodeHTML(e,true,false)}<p class="p">${esc(e.desc)}</p>${sub(e,()=>true)}</div>`).join('');
+ }else{
+  $('lt').textContent=c[2];$('ls').textContent=c[3];
+  const inC=e=>tab==='all'||e.cat===tab;
+  const roots=E.filter(e=>inC(e)&&(!e.par||e.par.cat!==e.cat)).sort((a,b)=>a.mv.length-b.mv.length);
+  h=roots.map(r=>{
+   const fil=x=>x.cat===r.cat;
+   const kids=r.kids.filter(fil),big=kids.filter(k=>k.kids.filter(fil).length>=3),small=kids.filter(k=>!big.includes(k));
+   return`<div class="fam">${nodeHTML(r,true,false)}${small.length?'<ul>'+small.map(k=>`<li>${nodeHTML(k,false,true)}${sub(k,fil)}</li>`).join('')+'</ul>':''}</div>`+
+    big.map(k=>`<div class="fam">${nodeHTML(k,true,false)}${sub(k,fil)}</div>`).join('')}).join('');
+ }
+ $('tree').innerHTML=h;markTree();
+}
+
+/* ---------- events ---------- */
+const toTop=()=>window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+$('tree').addEventListener('click',ev=>{const b=ev.target.closest('.node');if(!b)return;const e=byId[b.dataset.id];if(e){load(e,true);toTop()}});
+$('tabs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;tab=b.dataset.t;q='';$('q').value='';try{localStorage.setItem('ape-tab2',tab)}catch(e){}drawLib()});
+$('q').addEventListener('input',ev=>{q=ev.target.value.trim();drawLib()});
+$('moves').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)go(+b.dataset.p)});
+$('next').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)push(b.dataset.m)});
+$('crumbs').addEventListener('click',ev=>{const a=ev.target.closest('a');if(!a)return;ev.preventDefault();const e=byId[a.getAttribute('href').slice(1)];if(e)load(e,true)});
+$('b0').addEventListener('click',()=>go(0));
+$('bp').addEventListener('click',()=>go(ply-1));
+$('bn').addEventListener('click',()=>go(ply+1));
+$('be').addEventListener('click',()=>go(line.length));
+$('bpl').addEventListener('click',()=>{if(timer){stop();drawInfo()}else start()});
+$('bf').addEventListener('click',()=>{flip=!flip;try{localStorage.setItem('ape-flip',flip?'1':'0')}catch(e){}drawBoard()});
+document.addEventListener('keydown',ev=>{if(ev.target.tagName==='INPUT')return;if(ev.key==='ArrowLeft'){go(ply-1);ev.preventDefault()}if(ev.key==='ArrowRight'){go(ply+1);ev.preventDefault()}});
+function fromHash(){const e=byId[location.hash.slice(1)];if(e&&e!==target)load(e,false);return!!e}
+addEventListener('hashchange',fromHash);
+
+drawLib();
+if(!fromHash())load(byId['partita-italiana'],false);
+}
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>
